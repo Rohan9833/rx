@@ -41,6 +41,7 @@ const EMPTY_FORM = {
   region: "",
   zone: "",
   teamName: "",
+  state: "",
   businessUnit: "",
   managerId: "",
   status: "Active",
@@ -48,7 +49,7 @@ const EMPTY_FORM = {
 
 const getAllowedManagerRoles = (role) => {
   const index = ROLES.indexOf(role);
-  return index > 0 ? [ROLES[index - 1]] : [];
+  return index > 0 ? ROLES.slice(0, index) : [];
 };
 
 const UserManagement = () => {
@@ -205,6 +206,7 @@ const UserManagement = () => {
       region: user.region || "",
       zone: user.zone || "",
       teamName: user.teamName || "",
+      state: user.state || "",
       businessUnit: user.businessUnit || "",
       managerId: user.managerId ? String(user.managerId) : "",
       status: user.status,
@@ -279,9 +281,9 @@ const UserManagement = () => {
       return;
     }
 
-    const managerId = form.role === "TLM" ? null : form.managerId;
+    const managerId = form.role === "TLM" ? null : (form.managerId || null);
     const allowedRoles = getAllowedManagerRoles(form.role);
-    if (form.role !== "TLM") {
+    if (form.role !== "TLM" && managerId) {
       const manager = getUser(managerId);
       if (!manager || !allowedRoles.includes(manager.role) || String(manager.id) === String(editingId)
         || (editingId && isDescendant(managerId, editingId))) {
@@ -296,7 +298,7 @@ const UserManagement = () => {
       const payload = {
         role: form.role, userId, name, password: form.password,
         hq: form.hq.trim(), region: form.region.trim(), zone: form.zone.trim(),
-        businessUnit: form.businessUnit || "", teamName: form.teamName.trim(), parentId: managerId, status: form.status,
+        businessUnit: form.businessUnit || "", teamName: form.teamName.trim(), state: form.state.trim(), parentId: managerId, parentRole: managerId ? (getUser(managerId)?.role || null) : null, status: form.status,
       };
       if (editingId) {
         await axios.put(`${API_BASE_URL}/hierarchy/users/${form.role}/${editingId}`, payload);
@@ -391,9 +393,8 @@ const UserManagement = () => {
             </span>
 
             <span
-              className={`um-status ${
-                user.status === "Active" ? "status-active" : "status-inactive"
-              }`}
+              className={`um-status ${user.status === "Active" ? "status-active" : "status-inactive"
+                }`}
             >
               {user.status}
             </span>
@@ -438,521 +439,534 @@ const UserManagement = () => {
           >
             <div className="rounded-2xl shadow-md min-h-[calc(100vh-100px)]">
               <div className="user-management-page">
-      <div className="um-page-header">
-        <div>
-          <div className="um-breadcrumb">Administration / Users</div>
-          <h1>{viewMode === "inactive" ? "Inactive Users" : "User Management"}</h1>
-          <p>{viewMode === "inactive" ? "Review inactive accounts and reactivate users when needed." : "Manage active users, reporting relationships, and account status."}</p>
-        </div>
+                <div className="um-page-header">
+                  <div>
+                    <div className="um-breadcrumb">Administration / Users</div>
+                    <h1>{viewMode === "inactive" ? "Inactive Users" : "User Management"}</h1>
+                    <p>{viewMode === "inactive" ? "Review inactive accounts and reactivate users when needed." : "Manage active users, reporting relationships, and account status."}</p>
+                  </div>
 
-        <div className="um-page-header-actions">
-          <button type="button" className="um-secondary-btn" onClick={() => switchView(viewMode === "active" ? "inactive" : "active")}>
-            <FaUserCheck />
-            <span>{viewMode === "active" ? "View Inactive Users" : "Back to Active Users"}</span>
-          </button>
-          {viewMode === "active" && (
-            <button type="button" className="um-primary-btn" onClick={openAddModal}>
-              <FaUserPlus />
-              <span>Add User</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {viewMode === "active" && <div className="um-stat-grid">
-        <div className="um-stat-card">
-          <div className="um-stat-icon purple">
-            <FaUsers />
-          </div>
-          <div>
-            <span>Total Users</span>
-            <strong>{users.length - users.filter((user) => user.role === "MR").length + mrPagination.totalMRs}</strong>
-          </div>
-        </div>
-
-        <div className="um-stat-card">
-          <div className="um-stat-icon green">
-            <FaUserShield />
-          </div>
-          <div>
-            <span>Active Users</span>
-            <strong>{activeCount}</strong>
-          </div>
-        </div>
-
-        <div className="um-stat-card">
-          <div className="um-stat-icon pink">
-            <FaUserTie />
-          </div>
-          <div>
-            <span>Managers</span>
-            <strong>
-              {
-                users.filter((user) =>
-                  ["TLM", "SLM", "FLM"].includes(user.role),
-                ).length
-              }
-            </strong>
-          </div>
-        </div>
-
-        <div className="um-stat-card">
-          <div className="um-stat-icon orange">
-            <FaUsers />
-          </div>
-          <div>
-            <span>Medical Representatives</span>
-            <strong>{mrPagination.totalMRs || users.filter((user) => user.role === "MR").length}</strong>
-          </div>
-        </div>
-      </div>}
-
-      {loadingUsers && <div className="um-loading-state">Loading users from the database…</div>}
-      {loadError && <div className="um-load-error"><span>{loadError}</span><button type="button" className="um-secondary-btn" onClick={loadUsers}>Retry</button></div>}
-      <div className="um-main-card">
-        <div className="um-tabs">
-          <button
-            type="button"
-            className={activeTab === "users" ? "active" : ""}
-            onClick={() => setActiveTab("users")}
-          >
-            <FaList />
-            Users
-          </button>
-
-          {viewMode === "active" && (
-            <button
-              type="button"
-              className={activeTab === "hierarchy" ? "active" : ""}
-              onClick={() => setActiveTab("hierarchy")}
-            >
-              <FaSitemap />
-              Hierarchy
-            </button>
-          )}
-        </div>
-
-        {activeTab === "users" ? (
-          <>
-            <div className="um-toolbar">
-              <div className="um-search">
-                <FaSearch />
-                <input
-                  type="text"
-                  placeholder="Search name, username, email..."
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-                {search && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch("")}
-                    aria-label="Clear search"
-                  >
-                    <FaTimes />
-                  </button>
-                )}
-              </div>
-
-              <div className="um-role-toggle" role="group" aria-label="Choose user role">
-                {viewMode === "inactive" && (
-                  <button type="button" className={roleFilter === "All" ? "active" : ""} aria-pressed={roleFilter === "All"} onClick={() => setRoleFilter("All")}>All</button>
-                )}
-                {ROLES.map((role) => (
-                  <button type="button" key={role} className={roleFilter === role ? "active" : ""} aria-pressed={roleFilter === role} onClick={() => setRoleFilter(role)}>
-                    {ROLE_LABELS[role]}
-                  </button>
-                ))}
-              </div>
-              {viewMode === "active" && (
-                <div className="um-filters">
-                  <select
-                    value={statusFilter}
-                    onChange={(event) => setStatusFilter(event.target.value)}
-                    aria-label="Filter by status"
-                  >
-                    <option value="All">All Statuses</option>
-                    <option value="Active">Active</option>
-                  </select>
+                  <div className="um-page-header-actions">
+                    <button type="button" className="um-secondary-btn" onClick={() => switchView(viewMode === "active" ? "inactive" : "active")}>
+                      <FaUserCheck />
+                      <span>{viewMode === "active" ? "View Inactive Users" : "Back to Active Users"}</span>
+                    </button>
+                    {viewMode === "active" && (
+                      <button type="button" className="um-primary-btn" onClick={openAddModal}>
+                        <FaUserPlus />
+                        <span>Add User</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
 
-            <div className="um-table-info">
-              <span>
-                Showing <strong>{filteredUsers.length}</strong> {roleFilter} users
-              </span>
-            </div>
+                {viewMode === "active" && <div className="um-stat-grid">
+                  <div className="um-stat-card">
+                    <div className="um-stat-icon purple">
+                      <FaUsers />
+                    </div>
+                    <div>
+                      <span>Total Users</span>
+                      <strong>{users.length - users.filter((user) => user.role === "MR").length + mrPagination.totalMRs}</strong>
+                    </div>
+                  </div>
 
-            <div className="um-table-wrapper">
-              <table className="um-table">
-                <thead>
-                  <tr>
-                    <th>User</th>
-                    <th>Role</th>
-                    <th>Username</th>
-                    <th>Email</th>
-                    <th>Reports To</th>
-                    <th>Status</th>
-                    {viewMode === "inactive" && <th>Deactivated At</th>}
-                    <th>Actions</th>
-                  </tr>
-                </thead>
+                  <div className="um-stat-card">
+                    <div className="um-stat-icon green">
+                      <FaUserShield />
+                    </div>
+                    <div>
+                      <span>Active Users</span>
+                      <strong>{activeCount}</strong>
+                    </div>
+                  </div>
 
-                <tbody>
-                  {paginatedUsers.map((user) => (
-                    <tr key={user.id}>
-                      <td>
-                        <div className="um-user-cell">
-                          <div className="um-avatar">
-                            {user.name.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <strong>{user.name}</strong>
-                            <span>{user.phone || "No phone added"}</span>
-                          </div>
-                        </div>
-                      </td>
+                  <div className="um-stat-card">
+                    <div className="um-stat-icon pink">
+                      <FaUserTie />
+                    </div>
+                    <div>
+                      <span>Managers</span>
+                      <strong>
+                        {
+                          users.filter((user) =>
+                            ["TLM", "SLM", "FLM"].includes(user.role),
+                          ).length
+                        }
+                      </strong>
+                    </div>
+                  </div>
 
-                      <td>
-                        <span
-                          className={`um-role-badge role-${user.role.toLowerCase()}`}
-                        >
-                          {user.role}
-                        </span>
-                      </td>
+                  <div className="um-stat-card">
+                    <div className="um-stat-icon orange">
+                      <FaUsers />
+                    </div>
+                    <div>
+                      <span>Medical Representatives</span>
+                      <strong>{mrPagination.totalMRs || users.filter((user) => user.role === "MR").length}</strong>
+                    </div>
+                  </div>
+                </div>}
 
-                      <td>{user.username}</td>
-                      <td>{user.email}</td>
-                      <td>{getManagerName(user.managerId)}</td>
+                {loadingUsers && <div className="um-loading-state">Loading users from the database…</div>}
+                {loadError && <div className="um-load-error"><span>{loadError}</span><button type="button" className="um-secondary-btn" onClick={loadUsers}>Retry</button></div>}
+                <div className="um-main-card">
+                  <div className="um-tabs">
+                    <button
+                      type="button"
+                      className={activeTab === "users" ? "active" : ""}
+                      onClick={() => setActiveTab("users")}
+                    >
+                      <FaList />
+                      Users
+                    </button>
 
-                      <td>
-                        <span
-                          className={`um-status ${
-                            user.status === "Active"
-                              ? "status-active"
-                              : "status-inactive"
-                          }`}
-                        >
-                          <span className="um-status-dot" />
-                          {user.status}
-                        </span>
-                      </td>
+                    {viewMode === "active" && (
+                      <button
+                        type="button"
+                        className={activeTab === "hierarchy" ? "active" : ""}
+                        onClick={() => setActiveTab("hierarchy")}
+                      >
+                        <FaSitemap />
+                        Hierarchy
+                      </button>
+                    )}
+                  </div>
 
-                      {viewMode === "inactive" && (
-                        <td>{formatDeactivatedAt(user.deactivatedAt)}</td>
-                      )}
-
-                      <td>
-                        <div className="um-actions">
-                          {viewMode === "inactive" ? (
-                            <button type="button" className="um-icon-btn edit" title="Reactivate user" onClick={() => reactivateUser(user)} disabled={reactivatingId === user.id}>
-                              <FaUserCheck />
+                  {activeTab === "users" ? (
+                    <>
+                      <div className="um-toolbar">
+                        <div className="um-search">
+                          <FaSearch />
+                          <input
+                            type="text"
+                            placeholder="Search name, username, email..."
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                          />
+                          {search && (
+                            <button
+                              type="button"
+                              onClick={() => setSearch("")}
+                              aria-label="Clear search"
+                            >
+                              <FaTimes />
                             </button>
-                          ) : (
-                            <>
-                              <button type="button" className="um-icon-btn edit" title="Edit user" onClick={() => openEditModal(user)}><FaEdit /></button>
-                              <button type="button" className="um-icon-btn delete" title="Mark user inactive" onClick={() => { setDeactivationError(""); setDeleteId(user.id); }}><FaTrash /></button>
-                            </>
                           )}
                         </div>
-                      </td>
-                    </tr>
-                  ))}
 
-                  {!loadingUsers && !loadingMoreMrs && paginatedUsers.length === 0 && (
-                    <tr>
-                      <td colSpan={viewMode === "inactive" ? 8 : 7}>
-                        <div className="um-empty-state">
-                          <FaSearch />
-                          <strong>No users found</strong>
-                          <span>Try changing your search or filters.</span>
+                        <div className="um-role-toggle" role="group" aria-label="Choose user role">
+                          {viewMode === "inactive" && (
+                            <button type="button" className={roleFilter === "All" ? "active" : ""} aria-pressed={roleFilter === "All"} onClick={() => setRoleFilter("All")}>All</button>
+                          )}
+                          {ROLES.map((role) => (
+                            <button type="button" key={role} className={roleFilter === role ? "active" : ""} aria-pressed={roleFilter === role} onClick={() => setRoleFilter(role)}>
+                              {ROLE_LABELS[role]}
+                            </button>
+                          ))}
                         </div>
-                      </td>
-                    </tr>
+                        {viewMode === "active" && (
+                          <div className="um-filters">
+                            <select
+                              value={statusFilter}
+                              onChange={(event) => setStatusFilter(event.target.value)}
+                              aria-label="Filter by status"
+                            >
+                              <option value="All">All Statuses</option>
+                              <option value="Active">Active</option>
+                            </select>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="um-table-info">
+                        <span>
+                          Showing <strong>{filteredUsers.length}</strong> {roleFilter} users
+                        </span>
+                      </div>
+
+                      <div className="um-table-wrapper">
+                        <table className="um-table">
+                          <thead>
+                            <tr>
+                              <th>User</th>
+                              <th>Role</th>
+                              <th>Username</th>
+                              <th>Email</th>
+                              <th>Reports To</th>
+                              <th>Status</th>
+                              {viewMode === "inactive" && <th>Deactivated At</th>}
+                              <th>Actions</th>
+                            </tr>
+                          </thead>
+
+                          <tbody>
+                            {paginatedUsers.map((user) => (
+                              <tr key={user.id}>
+                                <td>
+                                  <div className="um-user-cell">
+                                    <div className="um-avatar">
+                                      {user.name.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div>
+                                      <strong>{user.name}</strong>
+                                      <span>{user.phone || "No phone added"}</span>
+                                    </div>
+                                  </div>
+                                </td>
+
+                                <td>
+                                  <span
+                                    className={`um-role-badge role-${user.role.toLowerCase()}`}
+                                  >
+                                    {user.role}
+                                  </span>
+                                </td>
+
+                                <td>{user.username}</td>
+                                <td>{user.email}</td>
+                                <td>{getManagerName(user.managerId)}</td>
+
+                                <td>
+                                  <span
+                                    className={`um-status ${user.status === "Active"
+                                      ? "status-active"
+                                      : "status-inactive"
+                                      }`}
+                                  >
+                                    <span className="um-status-dot" />
+                                    {user.status}
+                                  </span>
+                                </td>
+
+                                {viewMode === "inactive" && (
+                                  <td>{formatDeactivatedAt(user.deactivatedAt)}</td>
+                                )}
+
+                                <td>
+                                  <div className="um-actions">
+                                    {viewMode === "inactive" ? (
+                                      <button type="button" className="um-icon-btn edit" title="Reactivate user" onClick={() => reactivateUser(user)} disabled={reactivatingId === user.id}>
+                                        <FaUserCheck />
+                                      </button>
+                                    ) : (
+                                      <>
+                                        <button type="button" className="um-icon-btn edit" title="Edit user" onClick={() => openEditModal(user)}><FaEdit /></button>
+                                        <button type="button" className="um-icon-btn delete" title="Mark user inactive" onClick={() => { setDeactivationError(""); setDeleteId(user.id); }}><FaTrash /></button>
+                                      </>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+
+                            {!loadingUsers && !loadingMoreMrs && paginatedUsers.length === 0 && (
+                              <tr>
+                                <td colSpan={viewMode === "inactive" ? 8 : 7}>
+                                  <div className="um-empty-state">
+                                    <FaSearch />
+                                    <strong>No users found</strong>
+                                    <span>Try changing your search or filters.</span>
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                            {(loadingUsers || loadingMoreMrs) && paginatedUsers.length === 0 && (
+                              <tr>
+                                <td colSpan="7">
+                                  <div className="um-table-loading" role="status" aria-live="polite">
+                                    <span className="um-loading-spinner" />
+                                    <strong>Loading users…</strong>
+                                    <span>Fetching the latest user records.</span>
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className="um-pagination-controls">
+                        <span>Page {tablePage} of {tablePageCount} · {filteredUsers.length} {roleFilter} users</span>
+                        <div className="um-pagination-buttons">
+                          <button type="button" className="um-secondary-btn" onClick={() => setTablePage((page) => Math.max(1, page - 1))} disabled={tablePage <= 1}>Previous</button>
+                          <button type="button" className="um-secondary-btn" onClick={() => setTablePage((page) => Math.min(tablePageCount, page + 1))} disabled={tablePage >= tablePageCount}>Next</button>
+                        </div>
+                      </div>
+                      {(roleFilter === "MR" || (viewMode === "inactive" && roleFilter === "All")) && mrPagination.hasMoreMRs && (
+                        <div className="um-pagination-controls">
+                          <span>Loaded {users.filter((user) => user.role === "MR").length} of {mrPagination.totalMRs} medical representatives</span>
+                          <button type="button" className="um-secondary-btn" onClick={loadMoreMrs} disabled={loadingMoreMrs}>
+                            {loadingMoreMrs ? "Loading..." : "Load Next 50 MRs"}
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="um-hierarchy">
+                      <div className="um-hierarchy-heading">
+                        <div>
+                          <h3>Organization Hierarchy</h3>
+                          <p>Expand a manager to view their direct reports and teams.</p>
+                        </div>
+                        <span>{users.length - users.filter((user) => user.role === "MR").length + mrPagination.totalMRs} users</span>
+                      </div>
+
+                      <div className="um-tree">
+                        {renderTree(null, 0, new Set())}
+
+                        {users.some((user) => user.role !== "TLM" && !user.managerId) && (
+                          <div className="um-unassigned">
+                            Some users do not have a reporting manager assigned.
+                          </div>
+                        )}
+                      </div>
+                      {mrPagination.hasMoreMRs && (
+                        <div className="um-pagination-controls">
+                          <span>Loaded {users.filter((user) => user.role === "MR").length} of {mrPagination.totalMRs} medical representatives</span>
+                          <button type="button" className="um-secondary-btn" onClick={loadMoreMrs} disabled={loadingMoreMrs}>
+                            {loadingMoreMrs ? "Loading..." : "Next 50 MRs"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   )}
-                  {(loadingUsers || loadingMoreMrs) && paginatedUsers.length === 0 && (
-                    <tr>
-                      <td colSpan="7">
-                        <div className="um-table-loading" role="status" aria-live="polite">
-                          <span className="um-loading-spinner" />
-                          <strong>Loading users…</strong>
-                          <span>Fetching the latest user records.</span>
-                        </div>
-                      </td>
-                    </tr>
-                  )}}
-                </tbody>
-              </table>
-            </div>
-            <div className="um-pagination-controls">
-              <span>Page {tablePage} of {tablePageCount} · {filteredUsers.length} {roleFilter} users</span>
-              <div className="um-pagination-buttons">
-                <button type="button" className="um-secondary-btn" onClick={() => setTablePage((page) => Math.max(1, page - 1))} disabled={tablePage <= 1}>Previous</button>
-                <button type="button" className="um-secondary-btn" onClick={() => setTablePage((page) => Math.min(tablePageCount, page + 1))} disabled={tablePage >= tablePageCount}>Next</button>
-              </div>
-            </div>
-            {(roleFilter === "MR" || (viewMode === "inactive" && roleFilter === "All")) && mrPagination.hasMoreMRs && (
-              <div className="um-pagination-controls">
-                <span>Loaded {users.filter((user) => user.role === "MR").length} of {mrPagination.totalMRs} medical representatives</span>
-                <button type="button" className="um-secondary-btn" onClick={loadMoreMrs} disabled={loadingMoreMrs}>
-                  {loadingMoreMrs ? "Loading..." : "Load Next 50 MRs"}
-                </button>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="um-hierarchy">
-            <div className="um-hierarchy-heading">
-              <div>
-                <h3>Organization Hierarchy</h3>
-                <p>Expand a manager to view their direct reports and teams.</p>
-              </div>
-              <span>{users.length - users.filter((user) => user.role === "MR").length + mrPagination.totalMRs} users</span>
-            </div>
-
-            <div className="um-tree">
-              {renderTree(null, 0, new Set())}
-
-              {users.some((user) => user.role !== "TLM" && !user.managerId) && (
-                <div className="um-unassigned">
-                  Some users do not have a reporting manager assigned.
                 </div>
-              )}
-            </div>
-            {mrPagination.hasMoreMRs && (
-              <div className="um-pagination-controls">
-                <span>Loaded {users.filter((user) => user.role === "MR").length} of {mrPagination.totalMRs} medical representatives</span>
-                <button type="button" className="um-secondary-btn" onClick={loadMoreMrs} disabled={loadingMoreMrs}>
-                  {loadingMoreMrs ? "Loading..." : "Next 50 MRs"}
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
 
-      {modalOpen && (
-        <div
-          className="um-modal-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeModal();
-          }}
-        >
-          <div
-            className="um-modal um-account-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="um-modal-title"
-          >
-            <div className="um-modal-header">
-              <div>
-                <h2 id="um-modal-title">
-                  {editingId ? "Edit User" : "Add New User"}
-                </h2>
-                <p>
-                  {editingId
-                    ? "Update the user's details and reporting structure."
-                    : "Create a user and assign their place in the hierarchy."}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className="um-modal-close"
-                onClick={closeModal}
-                aria-label="Close modal"
-              >
-                <FaTimes />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit}>
-              <div className="um-form-grid um-account-form-grid">
-                <label>
-                  User Role <span>*</span>
-                  <select
-                    value={form.role}
-                    onChange={(event) => updateForm("role", event.target.value)}
-                    disabled={Boolean(editingId)}
+                {modalOpen && (
+                  <div
+                    className="um-modal-overlay"
+                    onMouseDown={(event) => {
+                      if (event.target === event.currentTarget) closeModal();
+                    }}
                   >
-                    {ROLES.map((role) => (
-                      <option value={role} key={role}>
-                        {ROLE_LABELS[role]} ({role})
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    <div
+                      className="um-modal um-account-modal"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="um-modal-title"
+                    >
+                      <div className="um-modal-header">
+                        <div>
+                          <h2 id="um-modal-title">
+                            {editingId ? "Edit User" : "Add New User"}
+                          </h2>
+                          <p>
+                            {editingId
+                              ? "Update the user's details and reporting structure."
+                              : "Create a user and assign their place in the hierarchy."}
+                          </p>
+                        </div>
 
-                <label>
-                  ID <span>*</span>
-                  <input
-                    value={form.userId}
-                    onChange={(event) => updateForm("userId", event.target.value)}
-                    placeholder="Enter user ID"
-                    required
-                  />
-                </label>
+                        <button
+                          type="button"
+                          className="um-modal-close"
+                          onClick={closeModal}
+                          aria-label="Close modal"
+                        >
+                          <FaTimes />
+                        </button>
+                      </div>
 
-                <label>
-                  Full Name <span>*</span>
-                  <input
-                    value={form.name}
-                    onChange={(event) => updateForm("name", event.target.value)}
-                    placeholder="Full name"
-                    required
-                  />
-                </label>
+                      <form onSubmit={handleSubmit}>
+                        <div className="um-form-grid um-account-form-grid">
+                          <label>
+                            User Role
+                            <select
+                              value={form.role}
+                              onChange={(event) => updateForm("role", event.target.value)}
+                              disabled={Boolean(editingId)}
+                            >
+                              {ROLES.map((role) => (
+                                <option value={role} key={role}>
+                                  {ROLE_LABELS[role]} ({role})
+                                </option>
+                              ))}
+                            </select>
+                          </label>
 
-                <label>
-                  Password <span>*</span>
-                  <input
-                    type="password"
-                    value={form.password}
-                    onChange={(event) => updateForm("password", event.target.value)}
-                    placeholder="Leave blank to keep current password"
-                    required={!editingId}
-                  />
-                </label>
+                          <label>
+                            ID
+                            <input
+                              value={form.userId}
+                              onChange={(event) => updateForm("userId", event.target.value)}
+                              placeholder="Enter user ID"
+                              required
+                            />
+                          </label>
 
-                <label>
-                  HQ <span>*</span>
-                  <input
-                    value={form.hq}
-                    onChange={(event) => updateForm("hq", event.target.value)}
-                    placeholder="HQ"
-                    required
-                  />
-                </label>
+                          <label>
+                            Full Name
+                            <input
+                              value={form.name}
+                              onChange={(event) => updateForm("name", event.target.value)}
+                              placeholder="Full name"
+                              required
+                            />
+                          </label>
 
-                <label>
-                  Region {form.role !== "TLM" && <span>*</span>}
-                  <input
-                    value={form.region}
-                    onChange={(event) => updateForm("region", event.target.value)}
-                    placeholder="Region"
-                    required={form.role !== "TLM"}
-                  />
-                </label>
+                          <label>
+                            Password
+                            <input
+                              type="password"
+                              value={form.password}
+                              onChange={(event) => updateForm("password", event.target.value)}
+                              placeholder="Leave blank to keep current password"
+                              required={!editingId}
+                            />
+                          </label>
 
-                <label>
-                  Zone <span>*</span>
-                  <input
-                    value={form.zone}
-                    onChange={(event) => updateForm("zone", event.target.value)}
-                    placeholder="Zone"
-                    required
-                  />
-                </label>
+                          <label>
+                            HQ
+                            <input
+                              value={form.hq}
+                              onChange={(event) => updateForm("hq", event.target.value)}
+                              placeholder="HQ"
+                              required
+                            />
+                          </label>
 
-                {form.role === "MR" && (
-                  <label>
-                    Team Name <span>*</span>
-                    <input
-                      value={form.teamName}
-                      onChange={(event) => updateForm("teamName", event.target.value)}
-                      placeholder="Enter team name"
-                      required
-                    />
-                  </label>
+                          <label>
+                            Region {form.role !== "TLM" && "*"}
+                            <input
+                              value={form.region}
+                              onChange={(event) => updateForm("region", event.target.value)}
+                              placeholder="Region"
+                              required={form.role !== "TLM"}
+                            />
+                          </label>
+                          <label>
+                            Zone
+                            <input
+                              value={form.zone}
+                              onChange={(event) => updateForm("zone", event.target.value)}
+                              placeholder="Zone"
+                              required
+                            />
+                          </label>
+                          <label>
+                            State
+                            <input
+                              value={form.state}
+                              onChange={(event) => updateForm("state", event.target.value)}
+                              placeholder="State"
+                            />
+                          </label>
+
+                          <label>
+                            Team Name {form.role === "MR" && "*"}
+                            <input
+                              value={form.teamName}
+                              onChange={(event) => updateForm("teamName", event.target.value)}
+                              placeholder="Enter team name"
+                              required={form.role === "MR"}
+                            />
+                          </label>
+                          {form.role === "MR" && (
+                            <label>
+                              Business Unit {!form.managerId && "*"}
+                              <input
+                                value={form.businessUnit}
+                                onChange={(event) => updateForm("businessUnit", event.target.value)}
+                                placeholder="Required only if no parent is selected"
+                              />
+                            </label>
+                          )}
+
+                          <label className="um-parent-field">
+                            {form.role === "TLM" ? "Parent" : "Parent (any level above)"}
+                            <input
+                              type="search"
+                              className="um-parent-search"
+                              value={parentSearch}
+                              onChange={(event) => setParentSearch(event.target.value)}
+                              placeholder="Search parent by ID or name"
+                              disabled={form.role === "TLM"}
+                            />
+                            <select
+                              value={form.managerId}
+                              onChange={(event) => updateForm("managerId", event.target.value)}
+                              disabled={form.role === "TLM"}
+                            >
+                              <option value="">
+                                {form.role === "TLM" ? "TLM users are at the top level" : "Select parent (optional)"}
+                              </option>
+                              {getEligibleManagers().filter((manager) => `${manager.username || ""} ${manager.name} ${manager.role}`.toLowerCase().includes(parentSearch.trim().toLowerCase())).map((manager) => (
+                                <option key={manager.id} value={manager.id}>
+                                  {manager.username || manager.name} — {manager.name} ({manager.role})
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+
+                          <label>
+                            Account Status
+                            <select
+                              value={form.status}
+                              onChange={(event) => updateForm("status", event.target.value)}
+                            >
+                              <option value="Active">Active</option>
+                              <option value="Inactive">Inactive</option>
+                            </select>
+                          </label>
+                        </div>
+
+                        {formError && <div className="um-form-error">{formError}</div>}
+
+                        <div className="um-modal-footer">
+                          <button type="button" className="um-secondary-btn" onClick={closeModal} disabled={savingUser}>
+                            Cancel
+                          </button>
+                          <button type="submit" className="um-primary-btn" disabled={savingUser} aria-busy={savingUser}>
+                            {savingUser ? <><span className="um-loading-spinner" aria-hidden="true" /> {editingId ? "Saving..." : "Creating..."}</> : (editingId ? "Save Changes" : "Create User")}
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
                 )}
 
-                <label className="um-parent-field">
-                  {form.role === "TLM" ? "Parent" : `Parent ${ROLES[ROLES.indexOf(form.role) - 1]} ID`}
-                  <input
-                    type="search"
-                    className="um-parent-search"
-                    value={parentSearch}
-                    onChange={(event) => setParentSearch(event.target.value)}
-                    placeholder="Search parent by ID or name"
-                    disabled={form.role === "TLM"}
-                  />
-                  <select
-                    value={form.managerId}
-                    onChange={(event) => updateForm("managerId", event.target.value)}
-                    disabled={form.role === "TLM"}
-                    required={form.role !== "TLM"}
+                {deleteId !== null && (
+                  <div
+                    className="um-modal-overlay"
+                    onMouseDown={(event) => {
+                      if (event.target === event.currentTarget) setDeleteId(null);
+                    }}
                   >
-                    <option value="">
-                      {form.role === "TLM" ? "TLM users are at the top level" : "Select parent"}
-                    </option>
-                    {getEligibleManagers().filter((manager) => `${manager.username || ""} ${manager.name} ${manager.role}`.toLowerCase().includes(parentSearch.trim().toLowerCase())).map((manager) => (
-                      <option key={manager.id} value={manager.id}>
-                        {manager.username || manager.name} — {manager.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    <div className="um-confirm-modal" role="dialog" aria-modal="true">
+                      <div className="um-delete-icon">
+                        <FaTrash />
+                      </div>
 
-                <label>
-                  Account Status
-                  <select
-                    value={form.status}
-                    onChange={(event) => updateForm("status", event.target.value)}
-                  >
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                  </select>
-                </label>
-              </div>
+                      <h2>Deactivate User?</h2>
+                      <p>
+                        Are you sure you want to mark{" "}
+                        <strong>{getUser(deleteId)?.name}</strong> as inactive? The account will be retained in the database.
+                      </p>
 
-              {formError && <div className="um-form-error">{formError}</div>}
+                      {deactivationError && <div className="um-form-error" role="alert">{deactivationError}</div>}
 
-              <div className="um-modal-footer">
-                <button type="button" className="um-secondary-btn" onClick={closeModal} disabled={savingUser}>
-                  Cancel
-                </button>
-                <button type="submit" className="um-primary-btn" disabled={savingUser} aria-busy={savingUser}>
-                  {savingUser ? <><span className="um-loading-spinner" aria-hidden="true" /> {editingId ? "Saving..." : "Creating..."}</> : (editingId ? "Save Changes" : "Create User")}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+                      <div className="um-modal-footer">
+                        <button
+                          type="button"
+                          className="um-secondary-btn"
+                          disabled={deactivating}
+                          onClick={() => setDeleteId(null)}
+                        >
+                          Cancel
+                        </button>
 
-      {deleteId !== null && (
-        <div
-          className="um-modal-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setDeleteId(null);
-          }}
-        >
-          <div className="um-confirm-modal" role="dialog" aria-modal="true">
-            <div className="um-delete-icon">
-              <FaTrash />
-            </div>
-
-            <h2>Deactivate User?</h2>
-            <p>
-              Are you sure you want to mark{" "}
-              <strong>{getUser(deleteId)?.name}</strong> as inactive? The account will be retained in the database.
-            </p>
-
-            {deactivationError && <div className="um-form-error" role="alert">{deactivationError}</div>}
-
-            <div className="um-modal-footer">
-              <button
-                type="button"
-                className="um-secondary-btn"
-                disabled={deactivating}
-                onClick={() => setDeleteId(null)}
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                className="um-danger-btn"
-                onClick={confirmDelete}
-                disabled={deactivating}
-              >
-                {deactivating ? "Deactivating..." : "Confirm Deactivation"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                        <button
+                          type="button"
+                          className="um-danger-btn"
+                          onClick={confirmDelete}
+                          disabled={deactivating}
+                        >
+                          {deactivating ? "Deactivating..." : "Confirm Deactivation"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

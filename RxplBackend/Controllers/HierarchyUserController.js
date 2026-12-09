@@ -6,15 +6,25 @@ const Flm = require("../Models/FlmModel");
 const Mr = require("../Models/MrModel");
 
 const ROLE_CONFIG = {
-  TLM: { model: Tlm, idField: "TLMEmpID", nameField: "TLMName", parentRole: null, childrenField: "Slm" },
-  SLM: { model: Slm, idField: "SLMEmpID", nameField: "SLMName", parentRole: "TLM", parentLinkField: "Slm" },
-  FLM: { model: Flm, idField: "FLMEmpID", nameField: "BDMName", parentRole: "SLM", parentLinkField: "Flm" },
-  MR:  { model: Mr,  idField: "MRID",     nameField: "USERNAME", parentRole: "FLM", parentLinkField: "Mrs" },
+  TLM: { model: Tlm, idField: "TLMEmpID", nameField: "TLMName", parentRoles: [], childrenField: "Slm", teamField: "TeamName" },
+  SLM: { model: Slm, idField: "SLMEmpID", nameField: "SLMName", parentRoles: ["TLM"], childrenField: "Flm", teamField: "TeamName" },
+  FLM: { model: Flm, idField: "FLMEmpID", nameField: "BDMName", parentRoles: ["SLM", "TLM"], childrenField: "Mrs", teamField: "TeamName" },
+  MR: { model: Mr, idField: "MRID", nameField: "USERNAME", parentRoles: ["FLM", "SLM", "TLM"], childrenField: null, teamField: "TEAMNAME" },
 };
 
 const isValidObjectId = (value) => mongoose.Types.ObjectId.isValid(String(value || ""));
 
 const getByRole = (role) => ROLE_CONFIG[String(role || "").toUpperCase()];
+
+// Finds which parent (of any allowed role) currently holds this user in its children list.
+const findCurrentParent = async (config, userId) => {
+  for (const parentRole of config.parentRoles) {
+    const parentConfig = getByRole(parentRole);
+    const parent = await parentConfig.model.findOne({ [parentConfig.childrenField]: userId });
+    if (parent) return { parent, parentConfig };
+  }
+  return { parent: null, parentConfig: null };
+};
 
 const updateHierarchyUser = async (req, res) => {
   try {
@@ -42,7 +52,8 @@ const updateHierarchyUser = async (req, res) => {
     const region = String(body.region ?? user.REGION ?? "").trim();
     const zone = String(body.zone ?? user.ZONE ?? "").trim();
     const businessUnit = String(body.businessUnit ?? user.BUSINESSUNIT ?? "").trim();
-    const teamName = String(body.teamName ?? user.TEAMNAME ?? "").trim();
+    const teamName = String(body.teamName ?? user.TEAMNAME ?? user.TeamName ?? "").trim();
+    const state = String(body.state ?? user.State ?? "").trim();
 
     if (!idValue || !name || !hq || !zone) {
       return res.status(400).json({ success: false, message: "ID, name, HQ, and zone are required." });
@@ -67,39 +78,46 @@ const updateHierarchyUser = async (req, res) => {
       BUSINESSUNIT: businessUnit,
     };
     if (role !== "TLM") changes.REGION = region;
-    if (role === "MR") {
-      if (!teamName) {
-        return res.status(400).json({ success: false, message: "Team name is required for an MR." });
-      }
-      changes.TEAMNAME = teamName;
+    if (role === "MR" && !teamName) {
+      return res.status(400).json({ success: false, message: "Team name is required for an MR." });
     }
+    changes[config.teamField] = teamName;
+    changes.State = state;
     if (password !== undefined && password !== null && String(password).length) {
       changes[role === "MR" ? "PASSWORD" : "Password"] = String(password);
     }
 
-    let oldParent = null;
-    let newParent = null;
-    if (config.parentRole) {
+    if (config.parentRoles.length) {
       const parentId = String(body.parentId ?? "");
-      if (!isValidObjectId(parentId)) {
-        return res.status(400).json({ success: false, message: `A valid parent ${config.parentRole} is required.` });
+      const parentRole = String(body.parentRole ?? "").toUpperCase();
+      if (parentId && !isValidObjectId(parentId)) {
+        return res.status(400).json({ success: false, message: "Selected parent is invalid." });
       }
-      const parentConfig = getByRole(config.parentRole);
-      newParent = await parentConfig.model.findById(parentId);
-      if (!newParent) {
-        return res.status(404).json({ success: false, message: `Parent ${config.parentRole} not found.` });
+      if (parentId && !config.parentRoles.includes(parentRole)) {
+        return res.status(400).json({ success: false, message: `Parent for ${role} must be one of: ${config.parentRoles.join(", ")}.` });
       }
-      if (String(newParent._id) === String(user._id)) {
-        return res.status(400).json({ success: false, message: "A user cannot be their own parent." });
+
+      const { parent: oldParent, parentConfig: oldParentConfig } = await findCurrentParent(config, user._id);
+
+      if (!parentId) {
+        // Parent is optional: no parent selected, unlink from the old parent if any.
+        if (oldParent) {
+          await oldParent.updateOne({ $pull: { [oldParentConfig.childrenField]: user._id } });
+        }
+      } else {
+        const newParentConfig = getByRole(parentRole);
+        const newParent = await newParentConfig.model.findById(parentId);
+        if (!newParent) {
+          return res.status(404).json({ success: false, message: `Parent ${parentRole} not found.` });
+        }
+        if (String(newParent._id) === String(user._id)) {
+          return res.status(400).json({ success: false, message: "A user cannot be their own parent." });
+        }
+        if (oldParent && String(oldParent._id) !== String(newParent._id)) {
+          await oldParent.updateOne({ $pull: { [oldParentConfig.childrenField]: user._id } });
+        }
+        await newParent.updateOne({ $addToSet: { [newParentConfig.childrenField]: user._id } });
       }
-      const parentLinkField = config.parentLinkField;
-      oldParent = await getByRole(config.parentRole).model.findOne({
-        [parentLinkField]: user._id,
-      });
-      if (oldParent && String(oldParent._id) !== String(newParent._id)) {
-        await oldParent.updateOne({ $pull: { [parentLinkField]: user._id } });
-      }
-      await newParent.updateOne({ $addToSet: { [parentLinkField]: user._id } });
     }
 
     await config.model.updateOne({ _id: user._id }, { $set: changes });
@@ -118,7 +136,6 @@ const updateHierarchyUser = async (req, res) => {
   }
 };
 
-
 const createHierarchyUser = async (req, res) => {
   try {
     const role = String(req.body?.role || "").toUpperCase();
@@ -136,6 +153,7 @@ const createHierarchyUser = async (req, res) => {
     const zone = String(body.zone || "").trim();
     let businessUnit = String(body.businessUnit || "").trim();
     const teamName = String(body.teamName || "").trim();
+    const state = String(body.state || "").trim();
 
     if (!userId || !name || !password || !hq || !zone || (role !== "TLM" && !region)) {
       return res.status(400).json({ success: false, message: "Please provide ID, name, password, HQ, zone, and region where required." });
@@ -155,17 +173,27 @@ const createHierarchyUser = async (req, res) => {
       BUSINESSUNIT: businessUnit,
     };
     if (role !== "TLM") data.REGION = region;
+    if (teamName) data[config.teamField] = teamName;
+    if (state) data.State = state;
 
+    // Parent is optional and can be any level above this role.
     let parent = null;
-    if (config.parentRole) {
+    let parentConfig = null;
+    if (config.parentRoles.length) {
       const parentId = String(body.parentId || "");
-      if (!isValidObjectId(parentId)) {
-        return res.status(400).json({ success: false, message: "Please select a valid parent manager." });
+      const parentRole = String(body.parentRole || "").toUpperCase();
+      if (parentId && !isValidObjectId(parentId)) {
+        return res.status(400).json({ success: false, message: "Selected parent manager is invalid." });
       }
-      const parentConfig = getByRole(config.parentRole);
-      parent = await parentConfig.model.findById(parentId);
-      if (!parent) {
-        return res.status(404).json({ success: false, message: "Selected parent manager was not found." });
+      if (parentId && !config.parentRoles.includes(parentRole)) {
+        return res.status(400).json({ success: false, message: `Parent for ${role} must be one of: ${config.parentRoles.join(", ")}.` });
+      }
+      if (parentId) {
+        parentConfig = getByRole(parentRole);
+        parent = await parentConfig.model.findById(parentId);
+        if (!parent) {
+          return res.status(404).json({ success: false, message: "Selected parent manager was not found." });
+        }
       }
     }
 
@@ -202,7 +230,7 @@ const createHierarchyUser = async (req, res) => {
         mr.State || (mr.matchSchedules || []).length
       );
 
-      if (configuredMr?.State) data.State = configuredMr.State;
+      if (!data.State && configuredMr?.State) data.State = configuredMr.State;
 
       // Match participation metadata is shared only when a same-business-unit
       // MR is actively in a match. Never copy that MR's scores or prescriptions.
@@ -245,7 +273,7 @@ const createHierarchyUser = async (req, res) => {
 
     const created = await config.model.create(data);
     if (parent) {
-      await parent.updateOne({ $addToSet: { [config.parentLinkField]: created._id } });
+      await parent.updateOne({ $addToSet: { [parentConfig.childrenField]: created._id } });
     }
 
     return res.status(201).json({
@@ -327,10 +355,10 @@ const getHierarchyUsers = async (req, res) => {
     const mrSkip = (mrPage - 1) * mrLimit;
 
     const [tlms, slms, flms, mrs, totalMRs] = await Promise.all([
-      runQuery("TLM", Tlm.find(activeQuery).select("_id TLMEmpID TLMName HQ ZONE BUSINESSUNIT Slm isActive deactivatedAt").lean()),
-      runQuery("SLM", Slm.find(activeQuery).select("_id SLMEmpID SLMName HQ REGION ZONE BUSINESSUNIT TLM Flm isActive deactivatedAt").lean()),
-      runQuery("FLM", Flm.find(activeQuery).select("_id FLMEmpID BDMName HQ REGION ZONE BUSINESSUNIT Flm Mrs isActive deactivatedAt").lean()),
-      runQuery("MR", Mr.find(activeQuery).sort({ _id: -1 }).skip(mrSkip).limit(mrLimit).setOptions({ strict: false }).select("_id MRID USERNAME EMAIL HQ REGION ZONE BUSINESSUNIT TEAMNAME isActive deactivatedAt status").lean()),
+      runQuery("TLM", Tlm.find(activeQuery).select("_id TLMEmpID TLMName HQ ZONE BUSINESSUNIT TeamName State Slm isActive deactivatedAt").lean()),
+      runQuery("SLM", Slm.find(activeQuery).select("_id SLMEmpID SLMName HQ REGION ZONE BUSINESSUNIT TeamName State TLM Flm isActive deactivatedAt").lean()),
+      runQuery("FLM", Flm.find(activeQuery).select("_id FLMEmpID BDMName HQ REGION ZONE BUSINESSUNIT TeamName State Flm Mrs isActive deactivatedAt").lean()),
+      runQuery("MR", Mr.find(activeQuery).sort({ _id: -1 }).skip(mrSkip).limit(mrLimit).setOptions({ strict: false }).select("_id MRID USERNAME EMAIL HQ REGION ZONE BUSINESSUNIT TEAMNAME State isActive deactivatedAt status").lean()),
       runQuery("MR count", Mr.countDocuments(activeQuery)),
     ]);
 
@@ -369,7 +397,8 @@ const getHierarchyUsers = async (req, res) => {
         region: String(doc.REGION || ""),
         zone: String(doc.ZONE || ""),
         businessUnit: String(doc.BUSINESSUNIT || ""),
-        teamName: role === "MR" ? String(doc.TEAMNAME || "") : "",
+        teamName: String(doc[config.teamField] || ""),
+        state: String(doc.State || ""),
         managerId: parent ? parent.id : null,
         managerRole: parent ? parent.role : null,
         managerName: parent ? parent.name : "",
