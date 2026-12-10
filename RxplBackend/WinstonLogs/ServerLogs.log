@@ -899,3 +899,13 @@
 12-10-2026 11:34:51 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 500  
 12-10-2026 11:35:10 [VERBOSE] 14280 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
 12-10-2026 11:35:10 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-10-2026 12:48:47 [VERBOSE] 3956 POST /api/admin-login : {"ID":"L11011","PASSWORD":"12345"}
+12-10-2026 12:48:47 [VERBOSE] POST /admin-login - 200  
+12-10-2026 12:48:47 [VERBOSE] 3956 GET /api/getMrRank/Linux : {}
+12-10-2026 12:48:47 [VERBOSE] 3956 GET /api/prescription-stats : {}
+12-10-2026 12:48:47 [VERBOSE] GET /prescription-stats - 200  
+12-10-2026 12:48:48 [VERBOSE] GET /getMrRank/Linux - 200  
+12-10-2026 12:48:48 [VERBOSE] 3956 GET /api/getMrRank/Linux : {}
+12-10-2026 12:48:48 [VERBOSE] GET /getMrRank/Linux - 200  
+12-10-2026 12:49:07 [VERBOSE] 3956 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-10-2026 12:49:07 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  

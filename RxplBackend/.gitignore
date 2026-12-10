@@ -24,3 +24,4 @@ yarn-error.log*
 # Environment variables
 .env
 Config/serviceAccountKey.json
+RxplBackend/WinstonLogs/ServerLogs.log
