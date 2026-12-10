@@ -7,7 +7,7 @@ import Reports from "../../assets/reports.png";
 import DashBoardImg from "../../assets/dashboard.png";
 import Logout from "../../assets/logout.png";
 import logo from "../../assets/mainLogo.gif";
-import { FaUsers, FaWpforms } from "react-icons/fa";
+import { FaUsers, FaWpforms, FaSitemap } from "react-icons/fa";
 import { IoSettings } from "react-icons/io5";
 import { LiaUserEditSolid } from "react-icons/lia";
 import Dashboard from "./../Dashboard/Dashboard";
@@ -54,6 +54,10 @@ const Sidebar = ({ isSidebarOpen, toggleSidebar }) => {
   };
   const gotoUserManagement = () => {
     navigate(`/user-management/${adminId}`);
+  };
+
+  const gotoTeamHierarchy = () => {
+    navigate(`/team-hierarchy/${adminId}`);
   };
 
   const handleNavigateMatchSummary = () => {
@@ -118,6 +122,8 @@ const Sidebar = ({ isSidebarOpen, toggleSidebar }) => {
       setMenuItem(`insights`);
     } else if (pathname === `/user-management/${adminId}`) {
       setMenuItem("userManagement");
+    } else if (pathname === `/team-hierarchy/${adminId}`) {
+      setMenuItem("teamHierarchy");
     } else {
       setMenuItem("");
     }
