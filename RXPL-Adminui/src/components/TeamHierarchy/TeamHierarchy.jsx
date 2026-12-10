@@ -19,6 +19,7 @@ const TeamHierarchy = () => {
   const [editForm, setEditForm] = useState({});
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState("");
+  const [expandedUserIds, setExpandedUserIds] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -242,12 +243,34 @@ const TeamHierarchy = () => {
                     {children.map((person) => {
                       const reportCount = users.filter((user) => String(user.managerId || "") === String(person.id)).length;
                       return (
-                        <button type="button" className="th-person-card" key={person.id} onClick={() => selectUser(person)}>
-                          <span className="th-person-avatar">{person.name?.charAt(0)?.toUpperCase() || "U"}</span>
-                          <span className="th-person-details"><strong>{person.name}</strong><small>{person.userId || person.username || "No employee ID"}</small><small>{person.hq || "HQ not set"}{person.region ? ` · ${person.region}` : ""}</small></span>
-                          <span className="th-person-meta"><span className={roleClass(person.role)}>{person.role}</span><small>{reportCount} {reportCount === 1 ? "report" : "reports"}</small></span>
-                          <span className="th-card-actions"><span className="th-card-edit" onClick={(event) => { event.stopPropagation(); openEdit(person); }} role="button" tabIndex={0} aria-label={"Edit " + person.name}><FaEdit /></span><FaChevronRight className="th-card-arrow" /></span>
-                        </button>
+                        <div className="th-person-card-wrap" key={person.id}>
+                          <div className="th-person-card" role="button" tabIndex={0} onClick={() => selectUser(person)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") selectUser(person); }}>
+                            <span className="th-person-avatar">{person.name?.charAt(0)?.toUpperCase() || "U"}</span>
+                            <span className="th-person-details"><strong>{person.name}</strong><small>{person.userId || person.username || "No employee ID"}</small><small>{person.hq || "HQ not set"}{person.region ? ` · ${person.region}` : ""}</small></span>
+                            <span className="th-person-meta"><span className={roleClass(person.role)}>{person.role}</span><small>{reportCount} {reportCount === 1 ? "report" : "reports"}</small></span>
+                            <span className="th-card-actions">
+                              <button type="button" className="th-card-edit" onClick={(event) => { event.stopPropagation(); openEdit(person); }} aria-label={"Edit " + person.name}><FaEdit /></button>
+                              <button type="button" className="th-card-expand" onClick={(event) => { event.stopPropagation(); setExpandedUserIds((previous) => previous.includes(String(person.id)) ? previous.filter((id) => id !== String(person.id)) : [...previous, String(person.id)]); }} aria-expanded={expandedUserIds.includes(String(person.id))} aria-label={"Show details for " + person.name}><FaChevronRight className={expandedUserIds.includes(String(person.id)) ? "th-chevron-open" : ""} /></button>
+                            </span>
+                          </div>
+                          {expandedUserIds.includes(String(person.id)) && (
+                            <div className="th-person-expanded">
+                              <div><span>Employee ID</span><strong>{person.userId || person.username || "—"}</strong></div>
+                              <div><span>Full name</span><strong>{person.name || "—"}</strong></div>
+                              <div><span>Role</span><strong>{person.role || "—"}</strong></div>
+                              <div><span>Reporting manager</span><strong>{person.managerName || "Not assigned"}</strong></div>
+                              <div><span>Manager role</span><strong>{person.managerRole || "—"}</strong></div>
+                              <div><span>Email</span><strong>{person.email || "Not available"}</strong></div>
+                              <div><span>Headquarters</span><strong>{person.hq || "—"}</strong></div>
+                              <div><span>Region</span><strong>{person.region || "—"}</strong></div>
+                              <div><span>Zone</span><strong>{person.zone || "—"}</strong></div>
+                              <div><span>State</span><strong>{person.state || "—"}</strong></div>
+                              <div><span>Business unit</span><strong>{person.businessUnit || "—"}</strong></div>
+                              <div><span>Team name</span><strong>{person.teamName || "—"}</strong></div>
+                              <div><span>Account status</span><strong>{person.status || "—"}</strong></div>
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
