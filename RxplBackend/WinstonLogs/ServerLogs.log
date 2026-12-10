@@ -763,3 +763,139 @@
 12-09-2026 13:52:36 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
 12-09-2026 13:52:36 [VERBOSE] 1608 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
 12-09-2026 13:52:36 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:00:59 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:00:59 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:00:59 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:00:59 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:01:21 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:01:28 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:01:28 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:01:28 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:01:34 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:01:34 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:01:34 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:01:34 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:01:46 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:01:46 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:01:46 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:01:46 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:02:06 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:02:06 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:02:06 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:02:06 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:02:07 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:02:07 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:02:07 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:02:07 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:04:22 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:04:28 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:04:28 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:04:28 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:04:28 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:04:29 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:04:29 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:04:29 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 14:06:41 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"FLM","userId":"LE644226","name":"ANAND KUMAR","password":"LE644226","hq":"DELHI 1","region":"DELHI","zone":"North","businessUnit":"","teamName":"DelhiDynamos","state":"DELHI","parentId":"6b1906ecbf9bdb2965dea10e","parentRole":"SLM","status":"Active"}
+12-09-2026 14:06:42 [VERBOSE] POST /hierarchy/users - 201  
+12-09-2026 14:06:42 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:06:42 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:08:16 [VERBOSE] 26300 PUT /api/hierarchy/users/TLM/6b190ee612c65035b2884ec1 : {"role":"TLM","userId":"LE647826","name":"Vishal Chaudhari","password":"LE647826","hq":"Pune","region":"PUNE","zone":"West","businessUnit":"","teamName":"Pune Panthers","state":"Pune","parentId":null,"parentRole":null,"status":"Active"}
+12-09-2026 14:08:16 [VERBOSE] PUT /hierarchy/users/TLM/6b190ee612c65035b2884ec1 - 200  
+12-09-2026 14:08:16 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:08:16 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:10:21 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"MR","userId":"LE635626","name":"Mohammed Hanif","password":"LE635626","hq":"PUNE","region":"PUNE","zone":"West","businessUnit":"","teamName":"PunePanthers","state":"MAHARASHTRA","parentId":"6b190ee612c65035b2884ec1","parentRole":"TLM","status":"Active"}
+12-09-2026 14:10:28 [VERBOSE] POST /hierarchy/users - 400  
+12-09-2026 14:10:38 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"MR","userId":"LE635626","name":"Mohammed Hanif","password":"LE635626","hq":"PUNE","region":"PUNE","zone":"West","businessUnit":"Linux","teamName":"PunePanthers","state":"MAHARASHTRA","parentId":"6b190ee612c65035b2884ec1","parentRole":"TLM","status":"Active"}
+12-09-2026 14:10:46 [VERBOSE] POST /hierarchy/users - 201  
+12-09-2026 14:10:46 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:10:47 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:11:54 [VERBOSE] 26300 PATCH /api/hierarchy/users/MR/6b19140e0777c389d0931883/deactivate : {}
+12-09-2026 14:11:54 [VERBOSE] PATCH /hierarchy/users/MR/6b19140e0777c389d0931883/deactivate - 200  
+12-09-2026 14:11:54 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:11:54 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:13:16 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"FLM","userId":"LE635626","name":"Vishal Chaudhari","password":"LE635626","hq":"PUNE","region":"PUNE","zone":"WEST","businessUnit":"","teamName":"PunePanthers","state":"MAHARASHTRA","parentId":"6b190ee612c65035b2884ec1","parentRole":"TLM","status":"Active"}
+12-09-2026 14:13:16 [VERBOSE] POST /hierarchy/users - 201  
+12-09-2026 14:13:16 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:13:16 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:17:18 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"MR","userId":"LE593326","name":"VASANTHARAJI S","password":"LE593326","hq":"CHENNAI","region":"CHENNAI","zone":"West","businessUnit":"","teamName":"ChennaiChargers","state":"TAMIL NADU","parentId":"696f34bea502375f27afab5a","parentRole":"FLM","status":"Active"}
+12-09-2026 14:17:18 [VERBOSE] POST /hierarchy/users - 409  
+12-09-2026 14:17:41 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"MR","userId":"LE593326","name":"VASANTHARAJI S","password":"LE593326","hq":"CHENNAI","region":"CHENNAI","zone":"West","businessUnit":"","teamName":"ChennaiChargers","state":"TAMIL NADU","parentId":"696f34bea502375f27afab5a","parentRole":"FLM","status":"Active"}
+12-09-2026 14:17:41 [VERBOSE] POST /hierarchy/users - 409  
+12-09-2026 14:17:55 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:17:55 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:20:34 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"MR","userId":"LE592126","name":"DHANRAJ MALLIKARJUN KHOND","password":"LE592126","hq":"PUNE","region":"PUNE","zone":"West","businessUnit":"","teamName":"PunePanthers","state":"MAHARASHTRA","parentId":"6b190ee612c65035b2884ec1","parentRole":"TLM","status":"Active"}
+12-09-2026 14:20:34 [VERBOSE] POST /hierarchy/users - 400  
+12-09-2026 14:20:44 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"MR","userId":"LE592126","name":"DHANRAJ MALLIKARJUN KHOND","password":"LE592126","hq":"PUNE","region":"PUNE","zone":"West","businessUnit":"Linux","teamName":"PunePanthers","state":"MAHARASHTRA","parentId":"6b190ee612c65035b2884ec1","parentRole":"TLM","status":"Active"}
+12-09-2026 14:20:52 [VERBOSE] POST /hierarchy/users - 201  
+12-09-2026 14:20:52 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:20:52 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:23:11 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"MR","userId":"LE631126","name":"ARUN SHARMA","password":"LE631126","hq":"DELHI 1","region":"DELHI","zone":"North","businessUnit":"Linux","teamName":"DelhiDynamos","state":"DELHI","parentId":"6b19131a0777c389d0931865","parentRole":"FLM","status":"Active"}
+12-09-2026 14:23:28 [VERBOSE] POST /hierarchy/users - 201  
+12-09-2026 14:23:28 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:23:28 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:24:59 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"MR","userId":"LE631026","name":"DEEPAK","password":"LE631026","hq":"DELHI 1","region":"DELHI","zone":"North","businessUnit":"Linux","teamName":"DelhiDynamos","state":"DELHI","parentId":"6b19131a0777c389d0931865","parentRole":"FLM","status":"Active"}
+12-09-2026 14:25:28 [VERBOSE] POST /hierarchy/users - 201  
+12-09-2026 14:25:28 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:25:28 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:30:11 [VERBOSE] 26300 PUT /api/hierarchy/users/FLM/6b1914a40777c389d09318c9 : {"role":"FLM","userId":"LE635626","name":"Mohammed Hanif","password":"LE635626","hq":"PUNE","region":"PUNE","zone":"WEST","businessUnit":"","teamName":"PunePanthers","state":"MAHARASHTRA","parentId":"6b190ee612c65035b2884ec1","parentRole":"TLM","status":"Active"}
+12-09-2026 14:30:11 [VERBOSE] PUT /hierarchy/users/FLM/6b1914a40777c389d09318c9 - 200  
+12-09-2026 14:30:11 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:30:12 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:31:17 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:31:18 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 14:33:48 [VERBOSE] 26300 PUT /api/hierarchy/users/MR/6a856a6e05990a5cfabc353f : {"role":"MR","userId":"LE612726","name":"Jaspreet Singh","password":"LE612726","hq":"Bathinda","region":"PUNJAB","zone":"NORTH","businessUnit":"Linux","teamName":"PUNJABKINGS","state":"PUNJAB","parentId":null,"parentRole":null,"status":"Active"}
+12-09-2026 14:33:49 [VERBOSE] PUT /hierarchy/users/MR/6a856a6e05990a5cfabc353f - 200  
+12-09-2026 14:33:49 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 14:33:49 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 15:03:10 [VERBOSE] 26300 PUT /api/hierarchy/users/MR/6b190d4a12c65035b2884e92 : {"role":"MR","userId":"LE636926","name":"SUBHASH P K","password":"","hq":"ERNAKULAM","region":"KERALA","zone":"West","businessUnit":"Linux","teamName":"KERALACOMMANDERS","state":"","parentId":"696f34c0a502375f27afac1e","parentRole":"SLM","status":"Active"}
+12-09-2026 15:03:10 [VERBOSE] PUT /hierarchy/users/MR/6b190d4a12c65035b2884e92 - 200  
+12-09-2026 15:03:10 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 15:03:10 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 15:43:15 [VERBOSE] 26300 PUT /api/hierarchy/users/MR/6b190d4a12c65035b2884e92 : {"role":"MR","userId":"LE636926","name":"SUBHASH P K","password":"LE636926","hq":"Perinthalmanna","region":"KERALA","zone":"West","businessUnit":"Linux","teamName":"KERALACOMMANDERS","state":"Kerala","parentId":"696f34c0a502375f27afac1e","parentRole":"SLM","status":"Active"}
+12-09-2026 15:43:16 [VERBOSE] PUT /hierarchy/users/MR/6b190d4a12c65035b2884e92 - 200  
+12-09-2026 15:43:16 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 15:43:16 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 15:58:21 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"MR","userId":"LE639626","name":"AMIT BIND","password":"LE639626","hq":"THANE","region":"Mumbai","zone":"West","businessUnit":"","teamName":"MIGHTYMUMBAI","state":"Maharastra","parentId":"696f34c6a502375f27afae3a","parentRole":"FLM","status":"Active"}
+12-09-2026 15:58:36 [VERBOSE] POST /hierarchy/users - 201  
+12-09-2026 15:58:36 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 15:58:37 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 16:08:37 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 16:08:38 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 17:11:19 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=2&mrLimit=50&status=active : {}
+12-09-2026 17:11:28 [VERBOSE] GET /hierarchy/users?mrPage=2&mrLimit=50&status=active - 200  
+12-09-2026 17:11:31 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=3&mrLimit=50&status=active : {}
+12-09-2026 17:11:32 [VERBOSE] GET /hierarchy/users?mrPage=3&mrLimit=50&status=active - 200  
+12-09-2026 17:11:33 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=4&mrLimit=50&status=active : {}
+12-09-2026 17:11:34 [VERBOSE] GET /hierarchy/users?mrPage=4&mrLimit=50&status=active - 200  
+12-09-2026 17:11:34 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=5&mrLimit=50&status=active : {}
+12-09-2026 17:11:34 [VERBOSE] GET /hierarchy/users?mrPage=5&mrLimit=50&status=active - 200  
+12-09-2026 17:22:21 [VERBOSE] 26300 PATCH /api/hierarchy/users/MR/696f34bba502375f27afaa3b/deactivate : {}
+12-09-2026 17:22:29 [VERBOSE] PATCH /hierarchy/users/MR/696f34bba502375f27afaa3b/deactivate - 200  
+12-09-2026 17:22:29 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 17:22:29 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 17:22:32 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=inactive : {}
+12-09-2026 17:22:32 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=inactive - 200  
+12-09-2026 17:22:49 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 17:22:49 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 304  
+12-09-2026 17:34:05 [VERBOSE] 26300 POST /api/hierarchy/users : {"role":"TLM","userId":"LE543825","name":"RAMAKRISHNA MERUGU","password":"LE543825","hq":"Hyderabad","region":"AndhraPradesh & Karnataka","zone":"South","businessUnit":"","teamName":"TELANGANATRAILBLAZERS","state":"Kerla","parentId":null,"parentRole":null,"status":"Active"}
+12-09-2026 17:34:05 [VERBOSE] POST /hierarchy/users - 201  
+12-09-2026 17:34:05 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 17:34:05 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-09-2026 18:19:00 [VERBOSE] 26300 PUT /api/hierarchy/users/TLM/6b1943b50777c389d0931d77 : {"role":"TLM","userId":"LE543825","name":"RAMAKRISHNA MERUGU","password":"","hq":"Hyderabad","region":"","zone":"South","businessUnit":"","teamName":"TELANGANATRAILBLAZERS","state":"","parentId":null,"parentRole":null,"status":"Active"}
+12-09-2026 18:19:00 [VERBOSE] PUT /hierarchy/users/TLM/6b1943b50777c389d0931d77 - 200  
+12-09-2026 18:19:00 [VERBOSE] 26300 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-09-2026 18:19:00 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
+12-10-2026 11:34:09 [VERBOSE] 14280 POST /api/admin-login : {"ID":"L11011","PASSWORD":"12345"}
+12-10-2026 11:34:09 [VERBOSE] POST /admin-login - 200  
+12-10-2026 11:34:09 [VERBOSE] 14280 GET /api/getMrRank/Linux : {}
+12-10-2026 11:34:09 [VERBOSE] 14280 GET /api/prescription-stats : {}
+12-10-2026 11:34:09 [VERBOSE] GET /prescription-stats - 200  
+12-10-2026 11:34:10 [VERBOSE] GET /getMrRank/Linux - 200  
+12-10-2026 11:34:10 [VERBOSE] 14280 GET /api/getMrRank/Linux : {}
+12-10-2026 11:34:10 [VERBOSE] GET /getMrRank/Linux - 200  
+12-10-2026 11:34:29 [VERBOSE] 14280 GET /api/getAllNoMatchImages : {}
+12-10-2026 11:34:29 [VERBOSE] GET /getAllNoMatchImages - 404  
+12-10-2026 11:34:32 [VERBOSE] 14280 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-10-2026 11:34:51 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 500  
+12-10-2026 11:35:10 [VERBOSE] 14280 GET /api/hierarchy/users?mrPage=1&mrLimit=50&status=active : {}
+12-10-2026 11:35:10 [VERBOSE] GET /hierarchy/users?mrPage=1&mrLimit=50&status=active - 200  
