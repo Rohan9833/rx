@@ -31,6 +31,7 @@ import UserScreenTime from "./components/UserScreenTime/UserScreenTime";
 import WeeklyLeaderboard from "./WeeklyLeaderboard/WeeklyLeaderboard";
 import Insight from "./components/Insights/Insights";
 import UserManagement from "./components/UserManagment/UserManagement";
+import TeamHierarchy from "./components/TeamHierarchy/TeamHierarchy";
 
 const App = () => {
   return (
@@ -54,6 +55,7 @@ const App = () => {
           <Route path="/weeklyLeaderboard/:id" element={<WeeklyLeaderboard/>} />
           <Route path="/insight/:id" element={<Insight/>} />
           <Route path="/user-management/:id" element={<UserManagement />} />
+          <Route path="/team-hierarchy/:id" element={<TeamHierarchy />} />
         </Routes>
       </BrowserRouter>
     </>
