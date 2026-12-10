@@ -308,15 +308,15 @@ const Sidebar = ({ isSidebarOpen, toggleSidebar }) => {
   //               </li>
 
   //               <li
-                className={`relative flex cursor-pointer space-x-2 rounded-md py-3 px-10 text-white ${
-                  MenuItem === "teamHierarchy" ? "bg-[#fe9bf6] text-black" : ""
-                }`}
-              >
-                <span className="w-[20px] relative right-[7px]"><FaSitemap /></span>
-                <h4 className="font-bold text-white" onClick={gotoTeamHierarchy}>Team Hierarchy</h4>
-              </li>
+  //                 className={`relative flex cursor-pointer space-x-2 rounded-md py-3 px-10 text-white ${
+  //                   MenuItem === "teamHierarchy" ? "bg-[#fe9bf6] text-black" : ""
+  //                 }`}
+  //               >
+  //                 <span className="w-[20px] relative right-[7px]"><FaSitemap /></span>
+  //                 <h4 className="font-bold text-white" onClick={gotoTeamHierarchy}>Team Hierarchy</h4>
+  //               </li>
 
-              <li
+  //               <li
   //                 className={`relative flex cursor-pointer space-x-2 rounded-md py-3 px-10 text-white ${
   //                   MenuItem === "matchSummary" ? "bg-[#fe9bf6]   text-black" : ""
   //                 }`}
@@ -678,6 +678,20 @@ const Sidebar = ({ isSidebarOpen, toggleSidebar }) => {
                   onClick={gotoUserManagement}
                 >
                   User Management
+                </h4>
+              </li>
+
+              <li
+                className={`relative flex cursor-pointer space-x-2 rounded-md py-3 px-10 text-white ${
+                  MenuItem === "teamHierarchy" ? "bg-[#fe9bf6] text-black" : ""
+                }`}
+              >
+                <span className="w-[20px] relative right-[7px]">
+                  <FaSitemap />
+                </span>
+
+                <h4 className="font-bold text-white" onClick={gotoTeamHierarchy}>
+                  Team Hierarchy
                 </h4>
               </li>
 
