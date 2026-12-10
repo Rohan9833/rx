@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { FaSearch, FaSitemap, FaChevronRight, FaUsers, FaArrowLeft, FaHome } from "react-icons/fa";
+import { FaSearch, FaSitemap, FaChevronRight, FaUsers, FaArrowLeft, FaHome, FaEdit, FaTimes } from "react-icons/fa";
 import Sidebar from "../Sidebar/Sidebar";
 import Header from "../Header/Header";
 import BackGroundImg from "../../assets/bg.png";
@@ -15,6 +15,10 @@ const TeamHierarchy = () => {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState(null);
+  const [editForm, setEditForm] = useState({});
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -84,6 +88,71 @@ const TeamHierarchy = () => {
     }
     return chain;
   }, [selected, users]);
+
+
+  const openEdit = (user) => {
+    setEditing(user);
+    setEditError("");
+    setEditForm({ userId: user.userId || user.username || "", name: user.name || "", hq: user.hq || "",
+      region: user.region || "", zone: user.zone || "", state: user.state || "", teamName: user.teamName || "",
+      businessUnit: user.businessUnit || "", managerId: user.managerId ? String(user.managerId) : "", status: user.status || "Active" });
+  };
+
+  const isDescendant = (candidateId, parentId, seen = new Set()) => {
+    if (seen.has(String(parentId))) return false;
+    seen.add(String(parentId));
+    return users.filter((item) => String(item.managerId || "") === String(parentId))
+      .some((item) => String(item.id) === String(candidateId) || isDescendant(candidateId, item.id, seen));
+  };
+
+  const saveEdit = async (event) => {
+    event.preventDefault();
+    if (!editing || savingEdit) return;
+    const name = editForm.name.trim();
+    const userId = editForm.userId.trim();
+    if (!name || !userId || !editForm.hq.trim() || !editForm.zone.trim() ||
+      (editing.role !== "TLM" && !editForm.region.trim()) || (editing.role === "MR" && !editForm.teamName.trim())) {
+      setEditError("Complete the required ID, name, HQ, zone, region and MR team name fields."); return;
+    }
+    if (users.some((item) => String(item.id) !== String(editing.id) &&
+      String(item.userId || item.username || "").toLowerCase() === userId.toLowerCase())) {
+      setEditError("This employee ID is already in use."); return;
+    }
+    const allowedRoles = ROLE_ORDER.slice(0, ROLE_ORDER.indexOf(editing.role));
+    const manager = users.find((item) => String(item.id) === String(editForm.managerId));
+    if (editForm.managerId && (!manager || !allowedRoles.includes(manager.role) ||
+      String(manager.id) === String(editing.id) || isDescendant(manager.id, editing.id))) {
+      setEditError("Select a valid manager above this employee in the hierarchy."); return;
+    }
+    setSavingEdit(true); setEditError("");
+    try {
+      const parentId = editing.role === "TLM" ? null : (editForm.managerId || null);
+      await axios.put(API_BASE_URL + "/hierarchy/users/" + editing.role + "/" + editing.id, {
+        userId, name, hq: editForm.hq.trim(), region: editForm.region.trim(), zone: editForm.zone.trim(),
+        state: editForm.state.trim(), teamName: editForm.teamName.trim(), businessUnit: editForm.businessUnit.trim(),
+        parentId, parentRole: manager ? manager.role : null,
+      });
+      if (editForm.status !== editing.status) {
+        await axios.patch(API_BASE_URL + "/hierarchy/users/" + editing.role + "/" + editing.id + "/" +
+          (editForm.status === "Active" ? "activate" : "deactivate"));
+      }
+      const first = await axios.get(API_BASE_URL + "/hierarchy/users", { params: { mrPage: 1, mrLimit: 100, status: "active" } });
+      if (!first.data?.success || !Array.isArray(first.data.users)) throw new Error(first.data?.message || "Could not refresh hierarchy.");
+      const refreshed = [...first.data.users];
+      const pages = Math.max(1, Number(first.data.pagination?.totalMRPages) || 1);
+      for (let page = 2; page <= pages; page += 1) {
+        const response = await axios.get(API_BASE_URL + "/hierarchy/users", { params: { mrPage: page, mrLimit: 100, status: "active" } });
+        if (!response.data?.success || !Array.isArray(response.data.users)) throw new Error(response.data?.message || "Could not refresh hierarchy.");
+        refreshed.push(...response.data.users);
+      }
+      const unique = Array.from(new Map(refreshed.map((item) => [String(item.id), item])).values());
+      setUsers(unique);
+      setSelected(unique.find((item) => String(item.id) === String(editing.id)) || null);
+      setEditing(null);
+    } catch (err) {
+      setEditError(err.response?.data?.message || err.message || "Could not save changes.");
+    } finally { setSavingEdit(false); }
+  };
 
   const selectUser = (user) => {
     setSelected(user);
@@ -160,6 +229,7 @@ const TeamHierarchy = () => {
                     <p>{selected.userId || selected.username || "No employee ID"}{selected.hq ? ` · ${selected.hq}` : ""}{selected.region ? ` · ${selected.region}` : ""}</p>
                   </div>
                   <div className="th-report-count"><strong>{children.length}</strong><span>Direct reports</span></div>
+                  <button type="button" className="th-edit-button" onClick={() => openEdit(selected)}><FaEdit /> Edit person</button>
                 </div>
 
                 <div className="th-children-heading">
@@ -176,7 +246,7 @@ const TeamHierarchy = () => {
                           <span className="th-person-avatar">{person.name?.charAt(0)?.toUpperCase() || "U"}</span>
                           <span className="th-person-details"><strong>{person.name}</strong><small>{person.userId || person.username || "No employee ID"}</small><small>{person.hq || "HQ not set"}{person.region ? ` · ${person.region}` : ""}</small></span>
                           <span className="th-person-meta"><span className={roleClass(person.role)}>{person.role}</span><small>{reportCount} {reportCount === 1 ? "report" : "reports"}</small></span>
-                          <FaChevronRight className="th-card-arrow" />
+                          <span className="th-card-actions"><span className="th-card-edit" onClick={(event) => { event.stopPropagation(); openEdit(person); }} role="button" tabIndex={0} aria-label={"Edit " + person.name}><FaEdit /></span><FaChevronRight className="th-card-arrow" /></span>
                         </button>
                       );
                     })}
@@ -192,6 +262,37 @@ const TeamHierarchy = () => {
             )}
           </section>
         </div>
+
+        {editing && (
+          <div className="th-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !savingEdit) setEditing(null); }}>
+            <section className="th-edit-modal" role="dialog" aria-modal="true" aria-labelledby="th-edit-title">
+              <header className="th-modal-header"><div><h2 id="th-edit-title">Edit {editing.role}</h2><p>Update employee details and reporting manager.</p></div><button type="button" onClick={() => setEditing(null)} disabled={savingEdit} aria-label="Close"><FaTimes /></button></header>
+              <form onSubmit={saveEdit}>
+                <div className="th-edit-grid">
+                  <label>Employee ID<input value={editForm.userId} onChange={(e) => setEditForm({...editForm,userId:e.target.value})} required /></label>
+                  <label>Full name<input value={editForm.name} onChange={(e) => setEditForm({...editForm,name:e.target.value})} required /></label>
+                  <label>HQ<input value={editForm.hq} onChange={(e) => setEditForm({...editForm,hq:e.target.value})} required /></label>
+                  <label>Region<input value={editForm.region} onChange={(e) => setEditForm({...editForm,region:e.target.value})} required={editing.role !== "TLM"} /></label>
+                  <label>Zone<input value={editForm.zone} onChange={(e) => setEditForm({...editForm,zone:e.target.value})} required /></label>
+                  <label>State<input value={editForm.state} onChange={(e) => setEditForm({...editForm,state:e.target.value})} /></label>
+                  {editing.role === "MR" && <label>Team name<input value={editForm.teamName} onChange={(e) => setEditForm({...editForm,teamName:e.target.value})} required /></label>}
+                  {editing.role === "MR" && <label>Business unit<input value={editForm.businessUnit} onChange={(e) => setEditForm({...editForm,businessUnit:e.target.value})} /></label>}
+                  <label className="th-manager-field">Reporting manager
+                    <select value={editForm.managerId} disabled={editing.role === "TLM"} onChange={(e) => setEditForm({...editForm,managerId:e.target.value})}>
+                      <option value="">No manager assigned</option>
+                      {users.filter((item) => ROLE_ORDER.indexOf(item.role) < ROLE_ORDER.indexOf(editing.role) &&
+                        String(item.id) !== String(editing.id) && !isDescendant(item.id, editing.id))
+                        .map((item) => <option key={item.id} value={item.id}>{item.name} ({item.role}) — {item.userId || item.username || item.id}</option>)}
+                    </select>
+                  </label>
+                  <label>Account status<select value={editForm.status} onChange={(e) => setEditForm({...editForm,status:e.target.value})}><option>Active</option><option>Inactive</option></select></label>
+                </div>
+                {editError && <div className="th-edit-error" role="alert">{editError}</div>}
+                <footer className="th-modal-footer"><button type="button" onClick={() => setEditing(null)} disabled={savingEdit}>Cancel</button><button type="submit" disabled={savingEdit}>{savingEdit ? "Saving..." : "Save changes"}</button></footer>
+              </form>
+            </section>
+          </div>
+        )}
       </main>
     </div>
   );
